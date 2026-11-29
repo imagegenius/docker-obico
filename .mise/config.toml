@@ -6,7 +6,7 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64"]
 minimum_release_age = "12 hours"
 
 [tools]
-jactionlint = "v2.6.0"
+jactionlint = "v2.7.0"
 gh = "2.106.0"
 go = "1.27.4"
 hadolint = "2.15.1"
