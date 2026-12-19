@@ -2,4 +2,4 @@
 
 exec \
     cd /app/obico/backend s6-setuidgid abc \
-        daphne -b 0.0.0.0 -p 3334 config.routing:application
+        /opt/venv/backend/bin/daphne -b 0.0.0.0 -p 3334 config.routing:application

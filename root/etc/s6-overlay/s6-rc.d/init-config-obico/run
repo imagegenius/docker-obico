@@ -7,8 +7,14 @@ mkdir -p \
 echo "Initialising Obico"
 cd /app/obico/backend || exit 1
 
-python3.10 manage.py migrate
-python3.10 manage.py collectstatic -v 2 --noinput
+# The backend's key file links into /config, and settings.py cannot create a key through a link.
+if [[ -z "${DJANGO_SECRET_KEY}" ]] && [[ ! -s /config/.django_secret_key ]]; then
+    (umask 077 && /opt/venv/backend/bin/python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())' >/config/.django_secret_key)
+fi
+
+/opt/venv/backend/bin/python manage.py migrate
+/opt/venv/backend/bin/python manage.py resign_media_urls --once-per-key
+/opt/venv/backend/bin/python manage.py collectstatic -v 2 --noinput
 
 # permissions
 chown -R abc:abc \

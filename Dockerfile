@@ -85,48 +85,36 @@ ENV DEBIAN_FRONTEND="noninteractive" \
   PIP_NO_CACHE_DIR=1
 
 RUN \
-  echo "**** install repo setup packages ****" && \
-  apt-get update && \
-  apt-get install -y --no-install-recommends \
-    ca-certificates \
-    gnupg && \
-  echo "**** add python3.10 to apt ****" && \
-  gpg --batch --keyserver keyserver.ubuntu.com --recv-keys f23c5a6cf475977595c89f51ba6932366a755776 && \
-  gpg --batch --export f23c5a6cf475977595c89f51ba6932366a755776 > /usr/share/keyrings/deadsnakes.gpg && \
-  echo "deb [signed-by=/usr/share/keyrings/deadsnakes.gpg] https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu noble main" > /etc/apt/sources.list.d/python.list && \
   echo "**** install runtime packages ****" && \
   apt-get update && \
   apt-get install -y --no-install-recommends \
+    ca-certificates \
     curl \
     ffmpeg \
-    gcc \
     git \
     libfontconfig1 \
-    libpq-dev \
     libsm6 \
     libxrender1 \
     postgresql \
-    python3.10 \
-    python3.10-dev \
-    python3.10-distutils && \
-  curl -s https://bootstrap.pypa.io/get-pip.py | python3.10 && \
-  python3.10 -m pip install --upgrade \
-    packaging \
-    pip \
-    setuptools \
-    wheel && \
+    python3 \
+    python3-venv && \
   echo "**** install obico ****" && \
   git init /tmp/obico-server && \
   git -C /tmp/obico-server remote add origin https://github.com/TheSpaghettiDetective/obico-server.git && \
   git -C /tmp/obico-server fetch --depth 1 origin "${VERSION}" && \
   git -C /tmp/obico-server checkout FETCH_HEAD && \
-  python3.10 -m pip install \
-    importlib_metadata==8.2.0 \
-    onnxruntime-gpu \
-    opencv_python_headless \
-    pipenv==2022.12.19 && \
-  python3.10 -m pip install -r /tmp/obico-server/ml_api/requirements.txt && \
-  python3.10 -m pip install -r /tmp/obico-server/backend/requirements.txt && \
+  echo "**** install python environments ****" && \
+  # Upstream ships the backend and ML API as separate images with conflicting pins, so each gets its own venv.
+  python3 -m venv /opt/venv/backend && \
+  /opt/venv/backend/bin/pip install --upgrade pip && \
+  /opt/venv/backend/bin/pip install -r /tmp/obico-server/backend/requirements.txt && \
+  python3 -m venv /opt/venv/ml_api && \
+  /opt/venv/ml_api/bin/pip install --upgrade pip && \
+  # Pins from upstream ml_api/Dockerfile.base_amd64.
+  /opt/venv/ml_api/bin/pip install \
+    onnxruntime-gpu==1.19.2 \
+    opencv_python_headless==4.12.0.88 && \
+  /opt/venv/ml_api/bin/pip install -r /tmp/obico-server/ml_api/requirements.txt && \
   echo "**** install moonraker ****" && \
   git clone https://github.com/Arksine/moonraker.git /app/moonraker && \
   git -C /app/moonraker checkout "${MOONRAKER_COMMIT}" && \
@@ -154,16 +142,16 @@ RUN \
   ln -s \
     /config/media \
     /app/obico/backend/static_build/media && \
+  ln -s \
+    /config/.django_secret_key \
+    /app/obico/backend/.django_secret_key && \
+  ln -s \
+    /config/.media_urls_signed_with \
+    /app/obico/backend/.media_urls_signed_with && \
   echo "**** cleanup ****" && \
-  for cleanfiles in *.pyc *.pyo; do \
-    find /usr/local/lib/python3.* /usr/lib/python3.* -name "${cleanfiles}" -delete; \
-  done && \
+  find /opt/venv /usr/lib/python3.* -name "*.py[co]" -delete && \
   apt-get remove -y --purge \
-    curl \
-    gcc \
-    gnupg \
-    libpq-dev \
-    python3.10-dev && \
+    curl && \
   apt-get autoremove -y --purge && \
   apt-get clean && \
   rm -rf \

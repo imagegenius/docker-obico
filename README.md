@@ -22,14 +22,14 @@ Use the `cuda` tag with the NVIDIA Container Toolkit and pass through the GPU.
 
 ```yaml
 services:
-    obico:
-        image: ghcr.io/imagegenius/obico:cuda
-        deploy:
-            resources:
-                reservations:
-                    devices:
-                        - driver: nvidia
-                          capabilities: [gpu]
+  obico:
+    image: ghcr.io/imagegenius/obico:cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu]
 ```
 
 ## Requirements
@@ -48,25 +48,25 @@ services:
 ```yaml
 ---
 services:
-    obico:
-        image: ghcr.io/imagegenius/obico:latest
-        container_name: obico
-        environment:
-            - PUID=1000
-            - PGID=1000
-            - TZ=Etc/UTC
-            - REDIS_URL=redis://192.168.1.x:6379
-        volumes:
-            - path_to_appdata:/config
-        ports:
-            - 3334:3334
-        restart: unless-stopped
+  obico:
+    image: ghcr.io/imagegenius/obico:latest
+    container_name: obico
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - REDIS_URL=redis://192.168.1.x:6379
+    volumes:
+      - path_to_appdata:/config
+    ports:
+      - 3334:3334
+    restart: unless-stopped
 
-    redis:
-        image: redis:7-alpine
-        container_name: redis
-        ports:
-            - 6379:6379
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - 6379:6379
 ```
 
 ## Parameters
@@ -78,7 +78,7 @@ services:
 | `-e PGID=1000`                     | GID for permissions — see below                                                              |
 | `-e TZ=Etc/UTC`                    | Timezone, see [this list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List) |
 | `-e REDIS_URL=redis://<ip>:6379`   | Redis URL                                                                                    |
-| `-v /config`                       | Django database, logs, media, and timelapses                                                 |
+| `-v /config`                       | Django database, secret key, logs, media, and timelapses                                     |
 | `DOCKER_MODS=imagegenius/mods:...` | Optional Redis docker mod                                                                    |
 
 ## Application Setup
