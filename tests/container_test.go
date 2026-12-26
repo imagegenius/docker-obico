@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"io"
 	"os"
@@ -13,17 +14,12 @@ import (
 	tcexec "github.com/testcontainers/testcontainers-go/exec"
 	"github.com/testcontainers/testcontainers-go/network"
 	"github.com/testcontainers/testcontainers-go/wait"
-
-	helpers "github.com/hydazz/containers/tests"
 )
 
 func Test(t *testing.T) {
 	ctx := context.Background()
-	variant := os.Getenv("VARIANT")
-	if variant == "" {
-		variant = "main"
-	}
-	image := helpers.GetTestImage("obico:local-" + variant)
+	variant := cmp.Or(os.Getenv("VARIANT"), "main")
+	image := cmp.Or(os.Getenv("TEST_IMAGE"), "obico:local-"+variant)
 	t.Logf("testing image: %s", image)
 
 	modelLibrary := "/darknet/libdarknet_cpu.so"
