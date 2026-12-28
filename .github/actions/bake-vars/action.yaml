@@ -1,16 +1,16 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: Bake Vars
-description: Reads platforms and version for a given variant from docker-bake.hcl
+description: Read the variant's platforms and version from Docker Bake
 
 inputs:
   variant:
-    description: Variant name (main, cuda)
+    description: Image variant
     required: true
 
 outputs:
   platforms:
-    description: Platforms array as JSON string
+    description: JSON array of target platforms
     value: ${{ steps.opts.outputs.platforms }}
   version:
     description: Upstream version
@@ -19,7 +19,8 @@ outputs:
 runs:
   using: composite
   steps:
-    - id: opts
+    - name: Read Bake Variables
+      id: opts
       shell: bash
       env:
         VARIANT: ${{ inputs.variant }}

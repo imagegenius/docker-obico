@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       variant:
+        description: Image Variant
         type: choice
         options:
           - main
@@ -21,9 +22,10 @@ on:
         default: all
       no-cache:
         type: boolean
-        description: Build without layer cache
+        description: Skip Layer Cache
         default: false
       release:
+        description: Publish Images
         type: boolean
         default: true
 
@@ -36,6 +38,7 @@ concurrency:
 
 jobs:
   build:
+    name: Image
     uses: $/.github/workflows/build.yaml
     permissions:
       artifact-metadata: write
