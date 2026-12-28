@@ -23,6 +23,7 @@ arg "[variant]" default="main" {
     choices "main" "cuda"
 }
 '''
+shell = "sh -ec"
 run = '''
 metadata=$(mktemp)
 trap 'rm -f "$metadata"' EXIT
@@ -39,6 +40,7 @@ arg "[variant]" default="main" {
 }
 flag "--release" help="Publish the image"
 '''
+shell = "sh -ec"
 run = 'gh workflow run release.yaml -f variant="${usage_variant?}" -f release="${usage_release:-false}"'
 
 [hooks]
