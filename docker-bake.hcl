@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   # renovate: datasource=git-refs depName=obico-server packageName=https://github.com/TheSpaghettiDetective/obico-server currentValue=release
-  default = "49d1f0d682f362831631d696ca69300f309dc592"
+  default = "423e0b93721cc75b0c6ced74f9e1ebb73bf0af3f"
 }
 
 variable "DARKNET_VERSION" {
